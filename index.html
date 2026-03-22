@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jardin Amarillo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sky-a: #ffe9a4;
+            --sky-b: #f6c751;
+            --sun: #fff3b4;
+            --hill-a: #8ccf67;
+            --hill-b: #5faa54;
+            --meadow-a: #4f9e4a;
+            --meadow-b: #3f853b;
+            --stem-a: #27824b;
+            --stem-b: #1e663a;
+            --leaf-a: #5bc573;
+            --leaf-b: #3b9f58;
+            --rose-a: #fffad0;
+            --rose-b: #f4d95f;
+            --rose-c: #d2a01c;
+            --flower-a: #fff8c8;
+            --flower-b: #f0cc48;
+            --ink: #4f3515;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            color: var(--ink);
+            font-family: "Manrope", sans-serif;
+            background:
+                radial-gradient(circle at 12% 14%, #fff4c8 0%, transparent 35%),
+                radial-gradient(circle at 84% 18%, var(--sun) 0%, transparent 32%),
+                linear-gradient(155deg, var(--sky-a) 0%, var(--sky-b) 100%);
+            display: grid;
+            place-items: center;
+        }
+
+        .intro {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 20px;
+            background:
+                radial-gradient(circle at 14% 12%, #fff7cd 0%, transparent 32%),
+                radial-gradient(circle at 86% 14%, #ffe89f 0%, transparent 30%),
+                linear-gradient(150deg, #ffe7a1, #f5c648);
+            transition: opacity 700ms ease, visibility 700ms ease;
+        }
+
+        .intro.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .intro-content {
+            position: relative;
+            z-index: 2;
+            max-width: 780px;
+        }
+
+        .intro h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: clamp(2.1rem, 6vw, 5rem);
+            line-height: 1.02;
+            color: #4f3515;
+        }
+
+        .intro p {
+            margin: 12px auto 0;
+            max-width: 36ch;
+            font-size: clamp(1rem, 2.2vw, 1.25rem);
+            color: rgba(79, 53, 21, 0.9);
+        }
+
+        .love-btn {
+            margin-top: 24px;
+            border: 0;
+            border-radius: 999px;
+            padding: 14px 30px;
+            font: inherit;
+            font-weight: 700;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            letter-spacing: 0.02em;
+            color: #fff9ee;
+            cursor: pointer;
+            background: linear-gradient(145deg, #c47f18, #9b6114);
+            box-shadow: 0 12px 28px rgba(115, 70, 11, 0.34);
+            transition: transform 170ms ease, box-shadow 170ms ease;
+        }
+
+        .love-btn:hover,
+        .love-btn:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 30px rgba(115, 70, 11, 0.38);
+            outline: none;
+        }
+
+        .intro-petal {
+            position: absolute;
+            top: -10vh;
+            width: 14px;
+            height: 22px;
+            border-radius: 64% 36% 58% 42% / 50% 46% 54% 50%;
+            background: radial-gradient(circle at 32% 28%, #fff6c6, #f3d35a 58%, #d09b1f 100%);
+            opacity: 0.8;
+            filter: drop-shadow(0 2px 2px rgba(123, 79, 15, 0.24));
+            animation: introFall linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes introFall {
+            from {
+                transform: translateY(-12vh) rotate(0deg);
+            }
+            to {
+                transform: translateY(112vh) rotate(320deg);
+            }
+        }
+
+        .scene {
+            width: min(94vw, 1250px);
+            height: min(93vh, 900px);
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 24px 60px rgba(99, 63, 16, 0.26);
+            border: 1px solid rgba(136, 95, 36, 0.2);
+            background: linear-gradient(180deg, rgba(255, 241, 197, 0.72), rgba(255, 228, 145, 0.45));
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.02);
+            transition: opacity 700ms ease, transform 700ms ease, visibility 700ms ease;
+        }
+
+        .scene.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .sun-glow {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            right: -80px;
+            top: -120px;
+            background: radial-gradient(circle, rgba(255, 247, 196, 0.95) 0%, rgba(255, 241, 176, 0.45) 42%, transparent 68%);
+            pointer-events: none;
+        }
+
+        .title {
+            position: absolute;
+            left: 50%;
+            top: 40px;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 5;
+            padding: 0 16px;
+        }
+
+        .title h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: clamp(2.2rem, 5vw, 4.8rem);
+            line-height: 1.05;
+            letter-spacing: 0.01em;
+        }
+
+        .title p {
+            margin: 12px auto 0;
+            max-width: 48ch;
+            font-size: clamp(1rem, 1.9vw, 1.25rem);
+            color: rgba(79, 53, 21, 0.9);
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            z-index: 8;
+            border: 0;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font: inherit;
+            font-weight: 700;
+            color: #fffaf0;
+            background: linear-gradient(145deg, #b77414, #8d560f);
+            box-shadow: 0 8px 18px rgba(104, 62, 10, 0.3);
+            cursor: pointer;
+            transition: transform 170ms ease, box-shadow 170ms ease;
+        }
+
+        .back-btn:hover,
+        .back-btn:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 22px rgba(104, 62, 10, 0.34);
+            outline: none;
+        }
+
+        .hills {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hill {
+            position: absolute;
+            border-radius: 50%;
+            filter: saturate(1.05);
+        }
+
+        .hill.back {
+            width: 130%;
+            height: 54%;
+            left: -15%;
+            bottom: 24%;
+            background: radial-gradient(circle at 40% 45%, #9cdb74, var(--hill-a));
+        }
+
+        .hill.mid {
+            width: 125%;
+            height: 52%;
+            left: -10%;
+            bottom: 11%;
+            background: radial-gradient(circle at 45% 45%, #78c65f, var(--hill-b));
+        }
+
+        .meadow {
+            position: absolute;
+            left: -5%;
+            right: -5%;
+            bottom: -20%;
+            height: 58%;
+            background: radial-gradient(circle at 50% 28%, #66bb5f, var(--meadow-a) 40%, var(--meadow-b) 100%);
+            border-radius: 52% 52% 0 0;
+            z-index: 1;
+        }
+
+        .flower-field {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 3%;
+            height: 56%;
+            z-index: 4;
+        }
+
+        .flower {
+            position: absolute;
+            left: var(--x);
+            bottom: var(--y);
+            width: var(--w);
+            height: var(--h);
+            transform-origin: center bottom;
+            will-change: transform;
+        }
+
+        .stem {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: clamp(4px, 0.55vw, 8px);
+            height: var(--stemH);
+            transform: translateX(-50%) scaleY(0);
+            transform-origin: bottom center;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--stem-a), var(--stem-b));
+        }
+
+        .leaf {
+            position: absolute;
+            width: 18px;
+            height: 12px;
+            background: linear-gradient(140deg, var(--leaf-a), var(--leaf-b));
+            border-radius: 100% 8% 100% 8%;
+            opacity: 0;
+            transform: scale(0.2);
+        }
+
+        .leaf.l1 {
+            left: calc(50% - 24px);
+            bottom: var(--leaf1Y);
+            transform: rotate(-32deg) scale(0.2);
+        }
+
+        .leaf.l2 {
+            left: calc(50% + 8px);
+            bottom: var(--leaf2Y);
+            transform: rotate(148deg) scale(0.2);
+        }
+
+        .bloom {
+            position: absolute;
+            left: 50%;
+            bottom: calc(var(--stemH) - 7%);
+            width: clamp(48px, 5.8vw, 84px);
+            aspect-ratio: 1;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 6px 8px rgba(84, 58, 7, 0.28));
+        }
+
+        .petal {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: var(--pw);
+            height: var(--ph);
+            margin-left: calc(var(--pw) / -2);
+            margin-top: calc(var(--ph) / -2);
+            border-radius: 62% 38% 58% 42% / 52% 46% 54% 48%;
+            opacity: 0;
+            transform-origin: 50% 78%;
+        }
+
+        .rose .petal {
+            background: radial-gradient(circle at 35% 26%, var(--rose-a), var(--rose-b) 56%, var(--rose-c));
+            box-shadow: inset -1px -2px 2px rgba(154, 112, 14, 0.28);
+        }
+
+        .blossom .petal {
+            background: radial-gradient(circle at 36% 28%, var(--flower-a), var(--flower-b) 60%, #cb9518);
+            box-shadow: inset -1px -2px 2px rgba(148, 105, 13, 0.24);
+        }
+
+        .core {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: var(--coreSize, 14px);
+            height: var(--coreSize, 14px);
+            margin-left: calc(var(--coreSize, 14px) / -2);
+            margin-top: calc(var(--coreSize, 14px) / -2);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff8db, #d8a621);
+            box-shadow: 0 0 0 2px rgba(245, 217, 102, 0.35), inset -1px -1px 2px rgba(167, 120, 12, 0.4);
+            opacity: 0;
+            transform: scale(0.2);
+        }
+
+        .rose .core {
+            --coreSize: 12px;
+            background: radial-gradient(circle at 34% 34%, #fffbe1 0%, #e8bf37 58%, #c98f12 100%);
+            box-shadow: 0 0 0 1.5px rgba(246, 221, 122, 0.42), inset -1px -1px 2px rgba(130, 88, 8, 0.45);
+        }
+
+        .blossom .core {
+            --coreSize: 14px;
+        }
+
+        .mist {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 30%;
+            background: linear-gradient(180deg, transparent, rgba(255, 239, 180, 0.25));
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .spark {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 248, 198, 0.95);
+            box-shadow: 0 0 10px rgba(255, 238, 162, 0.7);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        @media (max-width: 780px) {
+            .scene {
+                width: 100vw;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .title {
+                top: 26px;
+            }
+
+            .flower-field {
+                height: 62%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="intro" id="intro">
+        <div class="intro-content">
+            <h1>Una sorpresa para ti</h1>
+            <button class="love-btn" id="loveBtn" type="button">TE AMO ANDY</button>
+        </div>
+    </section>
+
+    <main class="scene" id="scene">
+        <button class="back-btn" id="backBtn" type="button">Volver</button>
+        <div class="sun-glow" aria-hidden="true"></div>
+        <header class="title">
+            <h1>Para mi chica bella</h1>
+        </header>
+
+        <div class="hills" aria-hidden="true">
+            <div class="hill back"></div>
+            <div class="hill mid"></div>
+        </div>
+
+        <div class="flower-field" id="flowerField"></div>
+        <div class="meadow"></div>
+        <div class="mist"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script>
+        const field = document.getElementById("flowerField");
+        const scene = document.getElementById("scene");
+        const intro = document.getElementById("intro");
+        const loveBtn = document.getElementById("loveBtn");
+        const backBtn = document.getElementById("backBtn");
+
+        function createIntroPetals() {
+            for (let i = 0; i < 30; i += 1) {
+                const petal = document.createElement("span");
+                petal.className = "intro-petal";
+                petal.style.left = (Math.random() * 100).toFixed(2) + "%";
+                petal.style.animationDuration = (8 + Math.random() * 7).toFixed(2) + "s";
+                petal.style.animationDelay = (-Math.random() * 10).toFixed(2) + "s";
+                petal.style.opacity = (0.45 + Math.random() * 0.45).toFixed(2);
+                petal.style.transform = "scale(" + (0.7 + Math.random() * 0.8).toFixed(2) + ")";
+                intro.appendChild(petal);
+            }
+        }
+
+        let gardenStarted = false;
+
+        function createPetal(index, total, type) {
+            const petal = document.createElement("span");
+            petal.className = "petal";
+            const layer = index < total * 0.4 ? 1 : index < total * 0.75 ? 2 : 3;
+
+            if (type === "rose") {
+                if (layer === 1) {
+                    petal.style.setProperty("--pw", "14px");
+                    petal.style.setProperty("--ph", "22px");
+                } else if (layer === 2) {
+                    petal.style.setProperty("--pw", "11.5px");
+                    petal.style.setProperty("--ph", "18px");
+                } else {
+                    petal.style.setProperty("--pw", "9px");
+                    petal.style.setProperty("--ph", "14px");
+                }
+            } else {
+                if (layer === 1) {
+                    petal.style.setProperty("--pw", "16px");
+                    petal.style.setProperty("--ph", "24px");
+                } else if (layer === 2) {
+                    petal.style.setProperty("--pw", "13px");
+                    petal.style.setProperty("--ph", "20px");
+                } else {
+                    petal.style.setProperty("--pw", "10px");
+                    petal.style.setProperty("--ph", "16px");
+                }
+            }
+
+            let x;
+            let y;
+            let angle;
+
+            if (type === "rose") {
+                let ringIndex;
+                let ringCount;
+                let ringRadius;
+                let ringOffset;
+
+                if (index < 6) {
+                    ringIndex = index;
+                    ringCount = 6;
+                    ringRadius = 11;
+                    ringOffset = 8;
+                } else if (index < 11) {
+                    ringIndex = index - 6;
+                    ringCount = 5;
+                    ringRadius = 7.2;
+                    ringOffset = 24;
+                } else {
+                    ringIndex = index - 11;
+                    ringCount = 3;
+                    ringRadius = 4.2;
+                    ringOffset = 16;
+                }
+
+                const ringAngle = (ringIndex / ringCount) * 360 + ringOffset;
+                const jitter = Math.sin(index * 1.8) * 0.7;
+                x = Math.cos((ringAngle * Math.PI) / 180) * (ringRadius + jitter * 0.3);
+                y = Math.sin((ringAngle * Math.PI) / 180) * (ringRadius * 0.72) + jitter;
+                angle = ringAngle + 86;
+            } else {
+                const spiral = index * 34;
+                const radius = 6 + index * 0.74;
+                const wobble = Math.sin(index * 1.12) * 4;
+                x = Math.cos((spiral * Math.PI) / 180) * radius;
+                y = Math.sin((spiral * Math.PI) / 180) * (radius * 0.68) + wobble;
+                angle = spiral + 90;
+            }
+
+            petal.dataset.tx = x.toFixed(2);
+            petal.dataset.ty = y.toFixed(2);
+            petal.dataset.rot = angle.toFixed(2);
+            return petal;
+        }
+
+        function createFlower(type, index, total) {
+            const flower = document.createElement("article");
+            flower.className = "flower " + type;
+
+            const depth = 0.42 + Math.random() * 0.58;
+            const spread = 74;
+            const startX = 50 - spread / 2;
+            const step = spread / (total - 1);
+            const centerBias = Math.sin((index / (total - 1)) * Math.PI);
+            const xPos = startX + (step * index) + ((Math.random() * 1.8 - 0.9) * (0.5 + centerBias));
+            const yPos = 4 + depth * 25;
+            const width = (type === "rose" ? 74 : 62) * depth;
+            const height = 220 * depth + 80;
+            const stemHeight = 50 + Math.random() * 12;
+
+            flower.style.setProperty("--x", xPos.toFixed(2) + "%");
+            flower.style.setProperty("--y", yPos.toFixed(2) + "%");
+            flower.style.setProperty("--w", width.toFixed(2) + "px");
+            flower.style.setProperty("--h", height.toFixed(2) + "px");
+            flower.style.setProperty("--stemH", stemHeight.toFixed(2) + "%");
+            flower.style.setProperty("--leaf1Y", (stemHeight * 0.45).toFixed(2) + "%");
+            flower.style.setProperty("--leaf2Y", (stemHeight * 0.62).toFixed(2) + "%");
+            flower.style.zIndex = String(10 + Math.floor(depth * 30));
+
+            const stem = document.createElement("div");
+            stem.className = "stem";
+
+            const leaf1 = document.createElement("span");
+            leaf1.className = "leaf l1";
+            const leaf2 = document.createElement("span");
+            leaf2.className = "leaf l2";
+
+            const bloom = document.createElement("div");
+            bloom.className = "bloom";
+            bloom.style.bottom = "calc(var(--stemH) - " + (type === "rose" ? "4.8%" : "7%") + ")";
+            const petals = type === "rose" ? 14 : 12;
+
+            for (let i = 0; i < petals; i += 1) {
+                bloom.appendChild(createPetal(i, petals, type));
+            }
+
+            const core = document.createElement("span");
+            core.className = "core";
+            bloom.appendChild(core);
+
+            flower.appendChild(stem);
+            flower.appendChild(leaf1);
+            flower.appendChild(leaf2);
+            flower.appendChild(bloom);
+            return flower;
+        }
+
+        const totalFlowers = 38;
+        const allFlowers = [];
+        for (let i = 0; i < totalFlowers; i += 1) {
+            const type = i % 3 === 0 ? "rose" : "blossom";
+            const flower = createFlower(type, i, totalFlowers);
+            field.appendChild(flower);
+            allFlowers.push(flower);
+        }
+
+        const stems = gsap.utils.toArray(".stem");
+        const leaves = gsap.utils.toArray(".leaf");
+        const petals = gsap.utils.toArray(".petal");
+        const cores = gsap.utils.toArray(".core");
+
+        gsap.set(petals, {
+            x: 0,
+            y: 12,
+            scale: 0.2,
+            rotation: -18,
+            transformOrigin: "50% 78%"
+        });
+
+        function startGardenAnimation() {
+            if (gardenStarted) {
+                return;
+            }
+            gardenStarted = true;
+
+            gsap.timeline({ defaults: { ease: "sine.out" } })
+            .to(stems, {
+                scaleY: 1,
+                duration: 1.2,
+                stagger: { each: 0.03, from: "random" }
+            })
+            .to(leaves, {
+                opacity: 1,
+                scale: 1,
+                duration: 0.45,
+                stagger: { each: 0.015, from: "random" }
+            }, "-=0.78")
+            .to(petals, {
+                opacity: 1,
+                duration: 0.42,
+                scale: 1,
+                rotation: (idx, target) => Number(target.dataset.rot || 0),
+                x: (idx, target) => Number(target.dataset.tx || 0),
+                y: (idx, target) => Number(target.dataset.ty || 0),
+                stagger: { each: 0.01, from: "start" },
+                ease: "back.out(1.7)"
+            }, "-=0.25")
+            .to(cores, {
+                opacity: 1,
+                scale: 1,
+                duration: 0.35,
+                stagger: 0.01
+            }, "-=0.2");
+
+            allFlowers.forEach((flower, i) => {
+                const bloom = flower.querySelector(".bloom");
+                const stem = flower.querySelector(".stem");
+                const sway = 2.4 + Math.random() * 2.2;
+                const bloomRot = (Math.random() * 1.8 + 0.6) * (i % 2 === 0 ? 1 : -1);
+
+                gsap.to(bloom, {
+                    rotation: bloomRot,
+                    y: -1.8 - Math.random() * 1.2,
+                    duration: sway,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut",
+                    transformOrigin: "50% 82%"
+                });
+
+                gsap.to(stem, {
+                    rotation: bloomRot * 0.35,
+                    duration: sway,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut",
+                    transformOrigin: "50% 100%"
+                });
+            });
+
+            for (let i = 0; i < 34; i += 1) {
+                const spark = document.createElement("span");
+                spark.className = "spark";
+                spark.style.left = (Math.random() * 100).toFixed(2) + "%";
+                spark.style.top = (52 + Math.random() * 35).toFixed(2) + "%";
+                scene.appendChild(spark);
+
+                gsap.to(spark, {
+                    opacity: 0.85,
+                    y: -28 - Math.random() * 32,
+                    x: (Math.random() - 0.5) * 26,
+                    duration: 2.6 + Math.random() * 2,
+                    repeat: -1,
+                    delay: Math.random() * 3,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+            }
+        }
+
+        createIntroPetals();
+
+        loveBtn.addEventListener("click", () => {
+            intro.classList.add("hide");
+            scene.classList.add("active");
+            startGardenAnimation();
+        });
+
+        backBtn.addEventListener("click", () => {
+            scene.classList.remove("active");
+            intro.classList.remove("hide");
+        });
+    </script>
+</body>
+</html>
